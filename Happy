@@ -1,0 +1,194 @@
+<!DOCTYPE html>  <html lang="en">  
+<head>  
+<meta charset="UTF-8">  
+<title>Valentine Game 💖</title>  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<style>  
+*{box-sizing:border-box;font-family:'Segoe UI',system-ui;}  
+body{margin:0;background:#2a003f;color:#fff;overflow:hidden;text-align:center;}  
+.screen{position:relative;z-index:2;width:100vw;height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;}  
+button{padding:12px 26px;border:none;border-radius:22px;background:#ff77b7;color:#2a003f;font-weight:700;cursor:pointer;margin-top:15px;}  #hearts{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.heart{position:absolute;width:18px;opacity:0.4;animation:floatHeart linear forwards;}
+@keyframes floatHeart{0%{transform:translateY(110vh)}100%{transform:translateY(-20vh)}}
+
+.boxes{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;}
+.box{width:90px;height:90px;background:#ff4f9a;border-radius:14px;cursor:pointer;position:relative;}
+.box::after{content:"🎀";position:absolute;inset:0;display:flex;justify-content:center;align-items:center;font-size:28px;}
+
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);display:none;z-index:10;flex-direction:column;justify-content:center;align-items:center;}
+#overlay img{width:240px;}
+
+#gameArea{display:none;position:relative;width:100vw;height:100vh;overflow:hidden;z-index:3;}
+.item{position:absolute;font-size:32px;cursor:pointer;animation:floatItem linear forwards;}
+@keyframes floatItem{0%{top:110vh}100%{top:-20vh}}
+
+#feedback{position:fixed;bottom:20%;background:#fff;color:#2a003f;padding:8px 18px;border-radius:18px;font-weight:700;opacity:0;transition:.3s;z-index:5;}
+#feedback.show{opacity:1;}
+
+#timer{position:fixed;top:10px;left:50%;transform:translateX(-50%);font-weight:700;z-index:5;}
+
+#whatNextBtn{display:none;padding:12px 26px;border:none;border-radius:22px;background:#00ff77;color:#2a003f;font-weight:700;cursor:pointer;position:fixed;bottom:15%;left:50%;transform:translateX(-50%);z-index:5;}
+
+#result{display:none;background:rgba(0,0,0,0.75);padding:20px;border-radius:18px;position:fixed;inset:20%;z-index:5;text-align:center;}
+
+.answer{position:absolute;background:#fff;color:#2a003f;padding:10px 16px;border-radius:20px;font-weight:700;cursor:pointer;animation:floatAnswer linear forwards;}
+@keyframes floatAnswer{0%{top:90%}100%{top:-20%}}
+
+#rapidArea{position:relative;width:100%;height:80%;}
+#rapidComment{
+position:fixed;
+bottom:12%;
+background:#fff;
+color:#2a003f;
+padding:10px 18px;
+border-radius:20px;
+font-weight:700;
+opacity:0;
+transition:.3s;
+z-index:10;
+}
+</style>
+
+</head>  
+<body>  <div id="hearts"></div>  <div class="screen" id="landing">  
+<h1>HAPPY VALENTINE’S DAY, LOVE 💖✨</h1>  
+<p>You have a game to play today 🎮😌</p>  
+<img src="https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExYjhsb3NnY3U1ZjVhcnVwN2p1eTJ5NGF1ejV5dXdyYjRpN2ZzOXpuMCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Ie4CIIvQS0bk3zwZlM/giphy.gif" width="240">
+<button onclick="toPrince()">Bring it on 😏🔥</button>  
+</div>  <div class="screen" id="prince" style="display:none">  
+<h2>Choose your character 👑✨</h2>  
+<div class="boxes">  
+<div class="box" onclick="pickPrince('flynn')"></div>  
+<div class="box" onclick="pickPrince('charming')"></div>  
+<div class="box" onclick="pickPrince('aladdin')"></div>  
+<div class="box" onclick="pickPrince('kristoff')"></div>  
+</div>  
+</div>  <div id="overlay">  
+<h2 id="overlayText"></h2>  
+<img id="overlayGif">  
+<button onclick="toGameIntro()">Continue ➡️💘</button>  
+</div>  <div class="screen" id="intro" style="display:none">  
+<p>  
+This is a floating territory 🌌✨<br>  
+Lots of things will be floating here 🎈💫<br>  
+but you must collect whatever I like for me 💕  
+</p>  
+<button onclick="startGame1()">Start 🚀</button>  
+</div>  <div id="timer"></div>  
+<div id="gameArea"></div>  
+<div id="feedback"></div>  <div id="result"></div>  
+<button id="whatNextBtn" onclick="startRapidFire()">What Next? 😌✨</button>  <div class="screen" id="rapidScreen" style="display:none">  
+<h1>RAPID FIRE ROUND ⚡💖</h1>  
+<div id="rapidArea"></div>  
+<div id="rapidComment"></div>  
+</div>  <script>  
+  
+/* FLOATING HEARTS */  
+setInterval(()=>{  
+const h=document.createElement("div");  
+h.className="heart";  
+h.style.left=Math.random()*100+"vw";  
+h.style.animationDuration=22+Math.random()*10+"s";  
+h.innerHTML=`<svg viewBox="0 0 32 29"><path fill="#ff6fae" d="M23.6,0c-3.4,0-5.6,2.6-7.6,4.9C14,2.6,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,16,20.6,16,20.6s16-11.2,16-20.6C32,3.8,28.2,0,23.6,0z"/></svg>`;  
+document.getElementById("hearts").appendChild(h);  
+setTimeout(()=>h.remove(),35000);  
+},2200);  
+  
+/* FLOW */  
+function toPrince(){  
+document.getElementById("landing").style.display="none";  
+document.getElementById("prince").style.display="flex";  
+}  
+  
+function pickPrince(p){  
+const map={  
+flynn:["THE ONE AND ONLY FLYNN RIDER 😎✨","https://media1.tenor.com/m/VaSGK6_8zhwAAAAC/disney-smile.gif"],  
+charming:["OH MY PRINCE CHARMING 👑💘","https://media.tenor.com/RP4AJKU80E0AAAAM/cinderella-prince.gif"],  
+aladdin:["ALADDIN, HUH 🧞‍♂️✨","https://i.pinimg.com/originals/e1/58/44/e15844d20ce1d863dd178fbbe15acdb4.gif"],  
+kristoff:["KRISTOFF!!! THE ICON ❄️💖","https://i.pinimg.com/originals/41/28/e0/4128e00bb83fd7cfd62214f89bdf287d.gif"]  
+};  
+document.getElementById("overlayText").innerText=map[p][0];  
+document.getElementById("overlayGif").src=map[p][1];  
+document.getElementById("overlay").style.display="flex";  
+document.getElementById("prince").style.display="none";  
+}  
+  
+function toGameIntro(){  
+document.getElementById("overlay").style.display="none";  
+document.getElementById("intro").style.display="flex";  
+}  
+  
+/* GAME 1 */  
+const liked=["🍫","🍦","🍓","🍕","📚"];  
+const disliked=["🥦","🥬","🥒","🥭","🍉"];  
+let time=60;  
+let game1Active=false;  
+let likedCount=0;  
+let dislikedCount=0;  
+  
+function startGame1(){  
+document.getElementById("intro").style.display="none";  
+document.getElementById("gameArea").style.display="block";  
+document.getElementById("timer").style.display="block";  
+document.getElementById("timer").innerText=time;  
+game1Active=true;  
+likedCount=0;  
+dislikedCount=0;  
+  
+const cd=setInterval(()=>{  
+time--;  
+document.getElementById("timer").innerText=time;  
+if(time<=0){  
+clearInterval(cd);  
+game1Active=false;  
+document.getElementById("gameArea").innerHTML="";  
+document.getElementById("timer").style.display="none";  
+showResult();  
+}  
+},1000);  
+  
+spawnLoop();  
+}  
+  
+function spawnLoop(){  
+if(!game1Active)return;  
+spawnItem(true);  
+spawnItem(false);  
+setTimeout(spawnLoop,450);  
+}  
+  
+function spawnItem(isGood){  
+const item=document.createElement("div");  
+item.className="item";  
+item.innerText=isGood?liked[Math.floor(Math.random()*liked.length)]:disliked[Math.floor(Math.random()*disliked.length)];  
+item.style.left=Math.random()*90+"vw";  
+item.style.animationDuration=4+Math.random()*2+"s";  
+item.onclick=()=>{  
+document.getElementById("feedback").innerText=isGood?"VERY GOOD 😌💖":"OOPS I DON’T LIKE THAT 👀💔";  
+document.getElementById("feedback").classList.add("show");  
+setTimeout(()=>document.getElementById("feedback").classList.remove("show"),600);  
+item.remove();  
+if(isGood) likedCount++;  
+else dislikedCount++;  
+};  
+document.getElementById("gameArea").appendChild(item);  
+setTimeout(()=>item.remove(),7000);  
+}  
+  
+function showResult(){  
+document.getElementById("result").innerHTML=  
+`<h2>Time's up! ⏰</h2>  
+<p>Things I like collected: ${likedCount}</p>  
+<p>Things I don’t like collected: ${dislikedCount}</p>`;  
+document.getElementById("result").style.display="block";  
+document.getElementById("whatNextBtn").style.display="block";  
+}  
+  
+/* RAPID FIRE */  
+function startRapidFire(){  
+document.getElementById("result").style.display="none";  
+document.getElementById("whatNextBtn").style.display="none";  
+document.getElementById("rapidScreen").style.display="flex";  
+}  
+</script>  </body>  
+</html  
